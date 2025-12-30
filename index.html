@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Strategy, Management & Leadership | Term Project</title>
+    <!-- Google Fonts: Noto Serif TC (Heading) & Inter (Body) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&family=Noto+Serif+TC:wght@900&family=Noto+Serif:ital,wght@0,900;1,900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons SDK -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            500: '#10b981',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Noto Serif TC"', '"Noto Serif"', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 核心防溢出與縮放容器設定 */
+        html, body { 
+            max-width: 100vw; 
+            overflow-x: hidden; 
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            position: relative;
+        }
+
+        .transition-all { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .fade-in { animation: fadeIn 0.8s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .perspective { perspective: 1200px; }
+        .preserve-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        
+        /* 標題流體字體 */
+        .fluid-title-zh { font-size: clamp(24px, 7vw, 60px); line-height: 1.2; text-align: left; }
+        .fluid-title-en { font-size: clamp(16px, 5.5vw, 42px); line-height: 1.2; text-align: left; }
+
+        /* 頁首標題縮放：防止推擠功能鍵 */
+        .fluid-nav-text { 
+            font-size: clamp(8px, 3vw, 16px); 
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* UI 縮放核心容器 */
+        #ui-wrapper { 
+            transform-origin: top center; 
+            transition: transform 0.3s ease;
+            width: 100%;
+            will-change: transform;
+        }
+
+        /* 行動端功能按鈕微縮 */
+        @media (max-width: 640px) {
+            .nav-btn-padding { padding-left: 5px !important; padding-right: 5px !important; }
+            .nav-icon-size { width: 14px !important; height: 14px !important; }
+            .nav-lang-text { font-size: 12px !important; } /* 修正：行動端字級放大以符合比例 */
+        }
+
+        .grayscale-img { filter: grayscale(100%); transition: filter 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .group:hover .grayscale-img { filter: grayscale(0%); }
+    </style>
+</head>
+<body class="bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-200 font-sans selection:bg-emerald-500/30 transition-colors duration-500">
+
+    <!-- Header (導覽列) -->
+    <nav id="navbar" class="fixed top-0 w-full z-50 px-2 md:px-12 py-2.5 md:py-6 flex justify-between items-center bg-white/95 dark:bg-[#121212]/95 border-b border-black/10 dark:border-white/10 backdrop-blur-sm shadow-sm dark:shadow-2xl">
+        <div class="flex items-center min-w-0 flex-1">
+            <!-- 漢堡選單：行動端 -->
+            <button onclick="toggleMobileMenu()" class="lg:hidden p-2 mr-0.5 hover:bg-emerald-700/10 transition-colors text-slate-900 dark:text-white shrink-0" aria-label="Toggle Menu">
+                <i data-lucide="menu" size="20"></i>
+            </button>
+            
+            <!-- Logo 與動態標題 -->
+            <div class="flex items-center gap-1.5 sm:gap-4 cursor-pointer min-w-0 overflow-hidden" onclick="switchTab('home')">
+                <div class="bg-emerald-700 px-1.5 py-0.5 md:px-2.5 md:py-1 flex items-center justify-center transition-transform hover:scale-105 active:scale-95 shrink-0">
+                    <span class="font-serif font-black text-white text-[10px] md:text-[18px]">SML</span>
+                </div>
+                <span id="nav-title" class="font-serif font-black tracking-tight md:tracking-[0.05em] uppercase opacity-95 text-slate-900 dark:text-white fluid-nav-text flex-1">
+                    Strategy, Management & Leadership
+                </span>
+            </div>
+        </div>
+
+        <!-- 功能鍵 -->
+        <div class="flex items-center gap-0.5 sm:gap-2 md:gap-8 shrink-0">
+            <div class="hidden lg:flex gap-10 text-[11px] font-black tracking-[0.25em]">
+                <button onclick="switchTab('home')" class="nav-link-item hover:text-emerald-500 transition-all underline underline-offset-[12px] text-emerald-500">HOME</button>
+                <button onclick="switchTab('cdps')" class="nav-link-item hover:text-emerald-500 transition-all opacity-60">PROJECT LIST</button>
+                <button onclick="switchTab('team')" class="nav-link-item hover:text-emerald-500 transition-all opacity-60">THE TEAM</button>
+            </div>
+            <div class="h-5 w-[1px] bg-black/10 dark:bg-white/20 hidden lg:block"></div>
+            
+            <div class="flex items-center gap-0 relative flex-nowrap">
+                <!-- 設定齒輪 -->
+                <button onclick="toggleSettings()" id="settings-btn" class="nav-btn-padding p-1.5 hover:text-emerald-500 transition-all hover:scale-110 text-slate-900 dark:text-white shrink-0">
+                    <i data-lucide="settings" class="nav-icon-size" size="18"></i>
+                </button>
+
+                <!-- 設定選單面板 -->
+                <div id="settings-panel" class="hidden absolute top-full right-0 mt-4 w-64 sm:w-72 p-6 border bg-white dark:bg-[#1a1a1a] border-black/10 dark:border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.3)] z-[100] animate-in slide-in-from-top-4 duration-200">
+                    <div class="space-y-6 text-left">
+                        <h4 id="label-ui-settings" class="text-[10px] font-black tracking-widest uppercase opacity-40 text-slate-500 dark:text-slate-400">UI SETTINGS</h4>
+                        <div class="space-y-2">
+                            <label class="text-[9px] font-bold uppercase tracking-wider opacity-60 flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                                <i data-lucide="maximize-2" size="12"></i> <span id="label-zoom-scale">ZOOM SCALE</span> (<span id="zoom-value">100</span>%)
+                            </label>
+                            <input type="range" min="0.8" max="1.2" step="0.05" value="1.0" oninput="updateZoom(this.value)" class="w-full h-1 bg-emerald-900/30 accent-emerald-500 appearance-none cursor-pointer">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[9px] font-bold uppercase tracking-wider opacity-60 flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                                <i data-lucide="volume-2" size="12"></i> <span id="label-volume">VOLUME</span>
+                            </label>
+                            <input type="range" min="0" max="1" step="0.1" value="1" oninput="updateVolume(this.value)" class="w-full h-1 bg-emerald-900/30 accent-emerald-500 appearance-none cursor-pointer">
+                        </div>
+                        <div class="space-y-2">
+                            <label id="label-voice-selection" class="text-[9px] font-bold uppercase tracking-wider opacity-60 text-slate-600 dark:text-slate-300">VOICE SELECTION</label>
+                            <select id="voice-select" class="w-full p-2 text-[10px] border outline-none bg-white dark:bg-[#121212] border-black/10 dark:border-white/10 text-slate-900 dark:text-slate-300"></select>
+                        </div>
+                        <button onclick="toggleSettings()" class="w-full py-2 bg-emerald-700 text-white text-[10px] font-black hover:bg-emerald-800 transition-colors uppercase text-center">CLOSE</button>
+                    </div>
+                </div>
+
+                <!-- 語音播放鍵 -->
+                <button id="tts-play-btn" onclick="handleSpeak()" class="nav-btn-padding flex items-center justify-center p-1.5 border-2 border-emerald-700 text-emerald-700 hover:bg-emerald-700/10 transition-all duration-300 shrink-0">
+                    <i data-lucide="mic" class="nav-icon-size" size="14"></i>
+                </button>
+                <!-- 語言切換：EN / 中 -->
+                <button onclick="handleToggleLang()" id="lang-btn" class="nav-btn-padding nav-lang-text text-[14px] font-black hover:text-emerald-500 transition-colors text-slate-900 dark:text-white uppercase px-1.5 shrink-0">中</button>
+                <!-- 主題切換 -->
+                <button onclick="handleToggleTheme()" class="nav-btn-padding p-1.5 hover:text-emerald-500 transition-all hover:rotate-12 text-slate-900 dark:text-white shrink-0">
+                    <i id="theme-icon" data-lucide="sun" class="nav-icon-size" size="16"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 行動端側選單 -->
+    <div id="mobile-menu" class="hidden fixed inset-0 z-[60] bg-white/95 dark:bg-[#121212]/95 backdrop-blur-xl transition-all duration-500 overflow-hidden text-left">
+        <div class="flex flex-col h-full p-8 pt-28 space-y-10 text-left text-slate-900 dark:text-white">
+            <button onclick="switchTab('home')" class="mobile-nav-item text-3xl font-serif font-black tracking-widest text-left">HOME</button>
+            <button onclick="switchTab('cdps')" class="mobile-nav-item text-3xl font-serif font-black tracking-widest text-left opacity-60">PROJECT LIST</button>
+            <button onclick="switchTab('team')" class="mobile-nav-item text-3xl font-serif font-black tracking-widest text-left opacity-60">THE TEAM</button>
+            <div class="pt-8 border-t border-black/10 dark:border-white/10 text-slate-600 dark:text-slate-400">
+                <p id="label-mobile-tag" class="text-[10px] font-black uppercase tracking-widest opacity-40 italic break-words text-left">Strategy, Management & Leadership</p>
+            </div>
+        </div>
+        <button onclick="toggleMobileMenu()" class="absolute top-6 left-6 p-2 text-slate-900 dark:text-white transition-transform hover:rotate-90">
+            <i data-lucide="x" size="32"></i>
+        </button>
+    </div>
+
+    <!-- UI Scaling Wrapper -->
+    <div id="ui-wrapper-container" class="relative">
+        <div id="ui-wrapper">
+            <main class="pt-20 md:pt-32 min-h-[calc(100vh-80px)] w-full overflow-x-hidden">
+                
+                <!-- Tab: HOME -->
+                <section id="content-home" class="tab-content block">
+                    <div class="space-y-12 md:space-y-32 py-10 md:py-24 animate-in fade-in slide-in-from-bottom-12 duration-1000 text-left">
+                        <div class="max-w-7xl mx-auto px-6 md:px-12 space-y-10 md:space-y-16 overflow-hidden">
+                            <div id="hero-tag" class="inline-flex items-center gap-3 px-4 py-1.5 border border-emerald-700/50 text-emerald-500 text-[8px] md:text-[10px] font-black tracking-[0.3em] uppercase">
+                                <span class="w-1.5 h-1.5 bg-emerald-700 animate-pulse"></span>
+                                1141 BNA & CDPS TERM PROJECT
+                            </div>
+                            
+                            <div class="space-y-8 md:space-y-12 max-w-full text-left">
+                                <h1 id="hero-title" class="font-serif font-black uppercase opacity-95 break-words fluid-title-en text-left text-slate-900 dark:text-white">
+                                    From News to Strategy,<br>from Competition to Co-opetition
+                                </h1>
+                                <div id="hero-sub" class="font-sans text-[10px] sm:text-xs md:text-sm lg:text-base font-medium tracking-[0.05em] leading-relaxed opacity-60 uppercase space-y-1 text-left text-slate-600 dark:text-slate-300">
+                                    <p class="break-words">Business News and Analysis (BNA)</p>
+                                    <p class="break-words">Co-opetitive Dynamics and Platform Strategy (CDPS)</p>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row gap-4 md:gap-6 pt-4 items-start w-full sm:w-auto text-left">
+                                <button id="cta-grading" onclick="switchTab('cdps')" class="w-full sm:w-auto bg-emerald-700 border-2 border-emerald-700 text-white px-8 md:px-10 py-4 md:py-5 text-[10px] font-black uppercase tracking-[0.2em] transition-all hover:bg-emerald-800 active:scale-95 flex items-center justify-center gap-2 shadow-xl">
+                                    VIEW PROJECT LIST <i data-lucide="chevron-right" size="18"></i>
+                                </button>
+                                <button id="cta-team" onclick="switchTab('team')" class="w-full sm:w-auto border-2 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white px-8 md:px-10 py-4 md:py-5 text-[10px] font-black uppercase tracking-[0.2em] transition-all hover:bg-emerald-500/10 hover:border-emerald-500 hover:text-emerald-500 active:scale-95 text-center text-center text-center">
+                                    ABOUT THE TEAM
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Core Values -->
+                        <div class="max-w-7xl mx-auto px-6 md:px-12 space-y-12 md:space-y-16 text-left">
+                            <div class="flex items-center gap-4">
+                                <div class="h-[2px] w-12 bg-emerald-700"></div>
+                                <h2 id="core-values-label" class="font-serif text-lg md:text-xl font-black tracking-widest uppercase opacity-40 text-slate-500 dark:text-slate-400">Core Values</h2>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-1.5" id="flip-cards-container"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tab: PROJECT LIST -->
+                <section id="content-project" class="tab-content hidden">
+                    <div class="max-w-7xl mx-auto px-3 md:px-12 py-10 animate-in fade-in slide-in-from-bottom-6 duration-1000 text-left text-left text-left">
+                        <div id="project-header" class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 border-b border-black/10 dark:border-emerald-900/30 pb-6 text-slate-900 dark:text-white text-left text-left text-left">
+                            <div class="space-y-5">
+                                <h2 id="project-list-title" class="font-serif text-xl md:text-4xl font-black tracking-[0.1em] uppercase text-slate-900 dark:text-white text-left text-left text-left">PROJECT LIST</h2>
+                                <div class="flex gap-4 md:gap-16 overflow-x-auto no-scrollbar text-left text-left text-left">
+                                    <button onclick="switchProjectCategory('cdps')" class="project-cat-btn pb-3 border-b-4 font-black text-[10px] tracking-[0.2em] transition-all border-emerald-700 text-emerald-500 whitespace-nowrap" data-cat="cdps">CDPS</button>
+                                    <button onclick="switchProjectCategory('bna')" class="project-cat-btn pb-3 border-b-4 font-black text-[10px] tracking-[0.2em] transition-all border-transparent opacity-40 hover:opacity-100 whitespace-nowrap" data-cat="bna">BNA</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between p-5 md:p-12 border-l-[6px] md:border-l-[12px] border-emerald-700 gap-6 bg-slate-50 dark:bg-emerald-900/10 transition-all mb-8 shadow-inner text-left text-left text-left">
+                            <div class="flex items-start gap-3 md:gap-8 text-left text-left text-left text-left">
+                                <i data-lucide="info" size="32" class="text-emerald-600 hidden sm:block shrink-0"></i>
+                                <div class="space-y-2 text-left text-left text-left text-left">
+                                    <p id="grading-note" class="font-serif font-black text-base md:text-2xl tracking-tight opacity-95 uppercase leading-snug text-slate-900 dark:text-white wrap-anywhere text-left text-left text-left text-left">Please view the webpage content of each group and click the form for your grading.</p>
+                                    <div class="flex items-center gap-2 text-[8px] md:text-[11px] font-black tracking-[0.1em] uppercase opacity-60 text-slate-600 dark:text-slate-300 text-left text-left text-left text-left">
+                                        <i data-lucide="clock" size="14"></i> <span id="time-window-val" class="break-words text-left text-left text-left text-left">TIME WINDOW: DEC 21 (SUN) 00:00 - DEC 22 (MON) 23:59</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="window.open('https://forms.gle/n2a3rS4qexD1oL8PA', '_blank')" class="w-full lg:w-auto bg-emerald-700 text-white px-6 py-4 text-[10px] font-black uppercase tracking-[0.1em] hover:bg-emerald-800 shadow-xl active:scale-95 flex items-center justify-center gap-2 shrink-0 text-center text-center text-center text-center text-center">
+                                <span id="btn-enter-grading">OPEN GRADING FORM</span> <i data-lucide="external-link" size="16"></i>
+                            </button>
+                        </div>
+
+                        <div class="w-full overflow-hidden border border-black/10 dark:border-white/10 shadow-lg bg-white dark:bg-black/20 rounded-sm">
+                            <table class="w-full text-left table-fixed">
+                                <thead class="bg-slate-50 dark:bg-white/5 border-b border-black/10 dark:border-white/10">
+                                    <tr>
+                                        <th id="th-group" class="px-2 md:px-8 py-5 text-[9px] md:text-[11px] font-black uppercase tracking-[0.1em] opacity-50 w-[28%] text-slate-900 dark:text-slate-200 text-left text-left text-left text-left">GROUP</th>
+                                        <th id="th-topic" class="px-2 py-5 text-[9px] md:text-[11px] font-black uppercase tracking-[0.1em] opacity-50 w-[47%] text-slate-900 dark:text-slate-200 text-left text-left text-left text-left text-left">TOPIC</th>
+                                        <th id="th-access" class="px-2 md:px-8 py-5 text-right text-[9px] md:text-[11px] font-black tracking-[0.1em] opacity-50 w-[25%] uppercase text-slate-900 dark:text-slate-200 text-right text-right text-right text-right text-right text-right">ACCESS</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="project-table-body" class="divide-y divide-black/5 dark:divide-white/5 text-left text-left text-left text-left text-left"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tab: TEAM -->
+                <section id="content-team" class="tab-content hidden text-left text-left">
+                    <div class="max-w-7xl mx-auto px-6 md:px-12 py-12 animate-in fade-in slide-in-from-bottom-8 duration-1000 text-left text-left text-left">
+                        <div class="text-center mb-16 md:mb-32 space-y-6 text-left text-left text-left text-left text-left">
+                            <h2 id="team-title" class="font-serif text-3xl md:text-5xl font-black tracking-[0.25em] md:tracking-[0.35em] uppercase text-slate-900 dark:text-white text-left text-left text-left text-left text-left">THE TEAM</h2>
+                            <div class="w-16 md:w-32 h-[3px] bg-emerald-700 mx-auto mx-auto mx-auto text-left text-left"></div>
+                            <p id="team-slogan" class="text-slate-500 font-black uppercase tracking-[0.2em] text-[10px] md:text-[12px] max-w-3xl leading-[2] italic break-words text-center text-center text-center text-center text-center text-center">Guiding the strategic direction of future product managers.</p>
+                        </div>
+                        <div id="professor-container" class="flex justify-center mb-16 md:mb-24 px-4 md:px-0 text-left text-left text-left text-left text-left text-left"></div>
+                        <div id="assistants-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-1.5 max-w-6xl mx-auto px-4 md:px-0 text-left text-left text-left text-left text-left text-left"></div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Footer -->
+            <footer id="main-footer" class="pt-16 md:pt-28 pb-12 md:pb-20 border-t border-black/10 dark:border-white/10 bg-slate-50 dark:bg-[#0a0a0a] transition-all duration-700 text-left text-left text-left text-left text-left">
+                <div class="max-w-7xl mx-auto px-6 md:px-12 flex flex-col md:flex-row justify-between items-center gap-12 text-left text-left text-left text-left text-left">
+                    <div class="space-y-4 text-center md:text-left text-center md:text-left text-center md:text-left text-center md:text-left text-center md:text-left text-left">
+                        <div class="flex items-center justify-center md:justify-start gap-4 text-[9px] md:text-[11px] font-black uppercase tracking-[0.3em] opacity-40 text-slate-900 dark:text-slate-200 text-center md:text-left text-center md:text-left text-center md:text-left">
+                            <span>Version 2.6</span><span class="w-1 h-1 bg-emerald-700 text-center text-center text-center text-center text-center"></span><span>Dec 21, 2025</span>
+                        </div>
+                        <p class="text-[10px] md:text-[12px] font-black uppercase tracking-[0.35em] opacity-80 leading-relaxed text-slate-900 dark:text-slate-200 text-center md:text-left text-center md:text-left text-center md:text-left text-center md:text-left text-center md:text-left">© 2025 SML Research Group.</p>
+                        <div class="w-12 h-[2px] bg-emerald-700 mx-auto md:mx-0 text-left text-left text-left text-left text-left text-left text-left"></div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-5 md:gap-x-12 text-center md:text-left text-center md:text-left text-center md:text-left text-center md:text-left text-center md:text-left">
+                        <a href="https://www.ibs.ncnu.edu.tw/index.php/faculty/tenured-professor/299-smlo" target="_blank" class="institution-link flex items-center justify-center md:justify-start gap-2 group whitespace-nowrap text-slate-900 dark:text-white text-left text-left text-left text-left text-left text-left">
+                            <span class="text-[9px] font-black uppercase tracking-[0.2em] opacity-50 group-hover:text-emerald-500 transition-all text-left text-left text-left text-left text-left text-left">Prof. Shihmin Lo</span>
+                            <i data-lucide="external-link" size="10" class="opacity-0 group-hover:opacity-100 group-hover:text-emerald-500 text-left text-left text-left text-left text-left text-left"></i>
+                        </a>
+                        <a href="https://www.ibs.ncnu.edu.tw/" target="_blank" class="institution-link flex items-center justify-center md:justify-start gap-2 group whitespace-nowrap text-slate-900 dark:text-white text-left text-left text-left text-left text-left">
+                            <span class="text-[9px] font-black uppercase tracking-[0.2em] opacity-50 group-hover:text-emerald-500 transition-all text-left text-left text-left text-left text-left text-left text-left">IBS Department</span>
+                            <i data-lucide="external-link" size="10" class="opacity-0 group-hover:opacity-100 group-hover:text-emerald-500 text-left text-left text-left text-left text-left text-left"></i>
+                        </a>
+                        <a href="https://bba.ncnu.edu.tw/" target="_blank" class="institution-link flex items-center justify-center md:justify-start gap-2 group whitespace-nowrap text-slate-900 dark:text-white text-left text-left text-left text-left text-left">
+                            <span class="text-[9px] font-black uppercase tracking-[0.2em] opacity-50 group-hover:text-emerald-500 transition-all text-left text-left text-left text-left text-left text-left text-left">IPCM Department</span>
+                            <i data-lucide="external-link" size="10" class="opacity-0 group-hover:opacity-100 group-hover:text-emerald-500 text-left text-left text-left text-left text-left text-left"></i>
+                        </a>
+                        <a href="https://www.ncnu.edu.tw" target="_blank" class="institution-link flex items-center justify-center md:justify-start gap-2 group whitespace-nowrap text-slate-900 dark:text-white text-left text-left text-left text-left text-left">
+                            <span class="text-[9px] font-black uppercase tracking-[0.2em] opacity-50 group-hover:text-emerald-500 transition-all text-left text-left text-left text-left text-left text-left text-left">NCNU</span>
+                            <i data-lucide="external-link" size="10" class="opacity-0 group-hover:opacity-100 group-hover:text-emerald-500 text-left text-left text-left text-left text-left text-left"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="max-w-7xl mx-auto px-6 md:px-12 mt-12 md:mt-16 pt-8 border-t border-black/5 dark:border-white/5 text-center text-center text-center text-center text-center text-center text-center text-center">
+                    <p class="text-[8px] md:text-[9px] font-medium tracking-[0.2em] opacity-20 uppercase text-center text-center text-center text-center text-center text-center text-center text-center">Strategic Insights // Structured Analysis // Dynamic Interaction</p>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Modal (Framework preserved) -->
+    <div id="file-modal" class="hidden fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/95 backdrop-blur-lg animate-in fade-in duration-300 text-left text-left text-left">
+        <div id="modal-content" class="w-full max-w-2xl p-6 md:p-16 border-t-[6px] md:border-t-[10px] border-emerald-700 relative bg-white dark:bg-[#121212] border-x border-b border-black/10 dark:border-white/5 transition-colors text-left text-left text-left text-left text-left text-left text-left text-left">
+            <button onclick="closeModal()" class="absolute top-4 right-4 md:top-10 md:right-10 opacity-30 hover:opacity-100 transition-all hover:rotate-90 text-slate-900 dark:text-white text-left text-left text-left text-left text-left text-left text-left text-left text-left text-left text-left"><i data-lucide="x" size="28"></i></button>
+            <div class="space-y-6 md:space-y-12 text-left text-left text-left text-left text-left">
+                <div class="inline-block p-4 border border-emerald-700/40 text-left text-left text-left text-left text-left text-left text-left text-left text-left"><i data-lucide="file-code" size="40" class="text-emerald-600"></i></div>
+                <div class="space-y-3 text-left text-left text-left text-left text-left text-left text-left text-left text-left text-left">
+                    <h3 id="modal-title" class="font-serif text-xl md:text-3xl font-black tracking-tight uppercase italic text-slate-900 dark:text-white break-words text-left text-left text-left text-left text-left text-left text-left text-left text-left text-left"></h3>
+                    <p id="modal-group-info" class="text-sm md:text-2xl font-bold text-emerald-600 uppercase tracking-widest leading-relaxed break-words text-left text-left text-left text-left text-left text-left text-left text-left text-left text-left"></p>
+                </div>
+                <p id="modal-desc" class="text-xs md:text-lg font-medium leading-[1.8] opacity-80 text-slate-600 dark:text-slate-300 break-words text-left text-left text-left text-left text-left text-left text-left text-left text-left text-left"></p>
+                <div class="pt-6 border-t border-black/10 dark:border-white/10 text-left text-left text-left text-left text-left text-left text-left">
+                    <button id="modal-btn-download" class="w-full bg-emerald-700 text-white py-4 text-xs font-black uppercase tracking-[0.2em] hover:bg-emerald-800 transition-all flex items-center justify-center gap-2 shadow-lg text-center text-center text-center text-center text-center text-center text-center text-center text-center text-center text-center">
+                        <i data-lucide="external-link" size="20"></i> <span id="modal-download-text"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript 邏輯 -->
+    <script>
+        // --- 狀態管理 ---
+        let currentLang = 'en';
+        let isDarkMode = true;
+        let activeTab = 'home';
+        let currentProjectCat = 'cdps'; 
+        let uiScale = 1.0;
+        let volume = 1.0;
+        let selectedVoice = null;
+        let isSpeaking = false;
+        const synth = window.speechSynthesis;
+        let voices = [];
+
+        // --- 翻譯字典 ---
+        const translations = {
+            en: {
+                navTitle: "Strategy, Management & Leadership",
+                langBtn: "中",
+                heroTag: "1141 BNA & CDPS TERM PROJECT",
+                heroTitle: "From News to Strategy,<br>from Competition to Co-opetition",
+                heroSub: ["Business News and Analysis (BNA)", "Co-opetitive Dynamics and Platform Strategy (CDPS)"],
+                ctaGrading: "VIEW PROJECT LIST",
+                ctaTeam: "ABOUT THE TEAM",
+                coreValuesLabel: "Core Values",
+                cardAnalysis: "ANALYSIS",
+                cardAnalysisDesc: "Analyzing real-world business news through structured and evidence-based frameworks.",
+                cardInteraction: "INTERACTION",
+                cardInteractionDesc: "Understanding firm behavior as dynamic competitive and co-opetitive interactions.",
+                cardStrategy: "STRATEGY",
+                cardStrategyDesc: "Integrating analysis and interaction into coherent strategic thinking.",
+                flipAction: "Click to flip",
+                projectListTitle: "PROJECT LIST",
+                thGroup: "GROUP",
+                thTopic: "TOPIC",
+                thAccess: "ACCESS",
+                gradingNote: "Please view the webpage content of each group and click the form for your grading.",
+                timeWindow: "TIME WINDOW: DEC 21 (SUN) 00:00 - DEC 22 (MON) 23:59",
+                btnEnterGrading: "OPEN GRADING FORM",
+                viewTopicBtn: "VIEW",
+                teamTitle: "THE TEAM",
+                teamSlogan: "Guiding the strategic direction of future product managers.",
+                expertiseLabel: "Expertise",
+                fileModalTitle: "FILE ACCESS REQUIRED",
+                fileModalDesc: "This group's work is an interactive HTML file. Please download the file from Google Drive and open it with your default browser to view the content properly.",
+                modalDownload: "DOWNLOAD HTML",
+                uiSettings: "UI SETTINGS",
+                zoomScaleLabel: "ZOOM SCALE",
+                volumeLabel: "VOLUME",
+                voiceSelection: "VOICE SELECTION",
+                ttsIntro: "Welcome to Strategy, Management & Leadership. From News to Strategy, from Competition to Co-opetition. Guiding the strategic direction of future product managers."
+            },
+            zh: {
+                navTitle: "Strategy, Management & Leadership",
+                langBtn: "EN",
+                heroTag: "1141 商時 & 競合 期末專案",
+                heroTitle: "從時事到策略，<br>從競爭到競合。",
+                heroSub: ["商業時事分析 (BNA)", "競合動態與平台策略 (CDPS)"],
+                ctaGrading: "進入專案清單",
+                ctaTeam: "探索團隊成員",
+                coreValuesLabel: "核心價值",
+                cardAnalysis: "分析",
+                cardAnalysisDesc: "以結構化、證據導向的分析框架解讀真實世界的商業新聞。",
+                cardInteraction: "互動",
+                cardInteractionDesc: "將企業行為理解為動態的競爭與競合互動。",
+                cardStrategy: "策略",
+                cardStrategyDesc: "把分析與互動整合為一致且連貫的策略思維。",
+                flipAction: "點擊翻轉",
+                projectListTitle: "專案清單",
+                thGroup: "小組",
+                thTopic: "主題",
+                thAccess: "連結",
+                gradingNote: "請看過各組的網頁內容，並透過評分表單進行評分。",
+                timeWindow: "開放時間: 12/21 (SUN) 00:00 - 12/22 (MON) 23:59",
+                btnEnterGrading: "開啟評分表單",
+                viewTopicBtn: "進入",
+                teamTitle: "團隊介紹",
+                teamSlogan: "引領未來產品經理的策略方向。",
+                expertiseLabel: "專長領域",
+                fileModalTitle: "檔案存取權限",
+                fileModalDesc: "此組別提交的作品為互動式 HTML 檔案。請點擊按鈕前往下載檔案，並使用您的「預設瀏覽器」開啟以確保互動功能正常運作。",
+                modalDownload: "下載 HTML 檔案",
+                uiSettings: "介面設定",
+                zoomScaleLabel: "畫面縮放",
+                volumeLabel: "音量",
+                voiceSelection: "朗讀語音",
+                ttsIntro: "歡迎來到 Strategy, Management & Leadership。從時事到策略，從競爭到競合。引領未來產品經理的策略方向。"
+            }
+        };
+
+        const bnaGroups = [
+            { id: 1, name: "Group 01", topic: "Chunghwa Telecom Corporate", url: "https://gemini.google.com/share/1b17b3ed5d45", type: "link" },
+            { id: 2, name: "Group 02", topic: "PM Squad", url: "https://gemini.google.com/share/91632f404f33", type: "link" },
+            { id: 3, name: "Group 03", topic: "Netflix", url: "https://gemini.google.com/share/79830a043cf9", type: "link" },
+            { id: 4, name: "Group 04", topic: "Career Path Quest: Cultivate KSA", url: "https://gemini.google.com/share/f8f1fa9b1ef9", type: "link" },
+            { id: 5, name: "Group 05", topic: "Dcard", url: "https://z-huiz.github.io/NCNU_1141-Business-News-and-Analysis_G5_Dcard/", type: "link" },
+            { id: 6, name: "Group 06", topic: "ASUS", url: "https://ffccw.github.io/bnag6.github.io/index3.html", type: "link" }
+        ];
+
+        const cdpsGroups = [
+            { id: 1, name: "Group 01", topic: "MediaTek", url: "https://jeremywang0121.github.io/CDPS_First-Place-in-114_webpage-competition/", type: "link" },
+            { id: 2, name: "Group 02", topic: "NVIDIA", url: "https://novoicefire.github.io/NCNU_1141-Co-opetitive-Dynamics-and-Platform-Strategy_G2_Nvidia/", type: "link" },
+            { id: 3, name: "Group 03", topic: "寶雅 (Poya)", url: "https://gemini.google.com/share/d26e44cefd1d", type: "link" }
+        ];
+
+        const teamData = {
+            professor: { 
+                nameZh: "駱世民", nameEn: "Prof. Shihmin Lo", roleZh: "指導教授", roleEn: "Professor", 
+                bioZh: "國際企業經營策略、產業競爭分析、平台商業模式。", bioEn: "Int'l Business Strategy, Competitive Analysis, Platform Models.",
+                img: "1Gy5yZgw9LcRLV0usDRqgpXT-Wb20fp5J"
+            },
+            assistants: [
+                { nameZh: "王毓翰", nameEn: "Jeremy Wang", roleZh: "資深助教", roleEn: "Senior TA", bioZh: "組織管理、財務管理", bioEn: "Organizational Management, Financial Management", img: "1r5DBWKEV0KJtXTNF8ZGi0z1yoOeH3-Ax" },
+                { nameZh: "戴子然", nameEn: "Jan Tai", roleZh: "資深助教", roleEn: "Senior TA", bioZh: "組織行為", bioEn: "Organizational Behavior", img: "1bI79WVR1j172Rzs6mK67D-9q3rzDZKwo" },
+                { nameZh: "王怡婷", nameEn: "Tina Wang", roleZh: "助教", roleEn: "TA", bioZh: "持續探索中", bioEn: "Continuously exploring…", img: "1MiPjtV5PMawDfNdzO8FVJXQD_WJK1s3g" }
+            ]
+        };
+
+        // --- 安全工具函數 ---
+        const safeSetText = (id, text) => {
+            const el = document.getElementById(id);
+            if (el) el.innerText = text;
+        };
+        const safeSetHTML = (id, html) => {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = html;
+        };
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu) menu.classList.toggle('hidden');
+        }
+
+        function handleToggleTheme() {
+            isDarkMode = !isDarkMode;
+            document.documentElement.classList.toggle('dark', isDarkMode);
+            const icon = document.getElementById('theme-icon');
+            if (icon) {
+                icon.setAttribute('data-lucide', isDarkMode ? 'sun' : 'moon');
+                lucide.createIcons();
+            }
+            renderAll();
+        }
+
+        function handleToggleLang() {
+            currentLang = currentLang === 'en' ? 'zh' : 'en';
+            renderAll(); loadVoices();
+        }
+
+        function switchTab(tab) {
+            const effectiveTab = (tab === 'grading' || tab === 'cdps') ? 'cdps' : (tab === 'bna') ? 'bna' : tab;
+            activeTab = effectiveTab;
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            const contentId = (effectiveTab === 'home') ? 'content-home' : (effectiveTab === 'team') ? 'content-team' : 'content-project';
+            const target = document.getElementById(contentId);
+            if (target) target.classList.remove('hidden');
+            if (effectiveTab === 'home') renderCards();
+            if (effectiveTab === 'cdps' || effectiveTab === 'bna') {
+                currentProjectCat = effectiveTab;
+                renderProjectTable();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (!document.getElementById('mobile-menu').classList.contains('hidden')) toggleMobileMenu();
+        }
+
+        function switchProjectCategory(cat) {
+            currentProjectCat = cat;
+            document.querySelectorAll('.project-cat-btn').forEach(btn => {
+                const isActive = btn.getAttribute('data-cat') === cat;
+                btn.classList.toggle('border-emerald-700', isActive);
+                btn.classList.toggle('text-emerald-500', isActive);
+                btn.classList.toggle('border-transparent', !isActive);
+                btn.classList.toggle('opacity-40', !isActive);
+            });
+            renderProjectTable();
+        }
+
+        function updateZoom(val) {
+            uiScale = val;
+            const wrapper = document.getElementById('ui-wrapper');
+            if (wrapper) {
+                wrapper.style.transform = `scale(${val})`;
+                const scaledHeight = wrapper.offsetHeight * val;
+                const offset = scaledHeight - wrapper.offsetHeight;
+                wrapper.style.marginBottom = val > 1 ? `${offset}px` : "0";
+            }
+            const zoomVal = document.getElementById('zoom-value');
+            if (zoomVal) zoomVal.innerText = Math.round(val * 100);
+        }
+
+        function updateVolume(val) { volume = val; }
+        function toggleSettings() { 
+            const panel = document.getElementById('settings-panel');
+            if (panel) panel.classList.toggle('hidden');
+        }
+
+        function handleAccess(jsonStr) {
+            const g = JSON.parse(decodeURIComponent(jsonStr));
+            const ctx = translations[currentLang];
+            if (g.type === 'file') {
+                document.getElementById('modal-group-info').innerText = `${g.name} // ${g.topic}`;
+                document.getElementById('modal-desc').innerText = ctx.fileModalDesc;
+                document.getElementById('modal-title').innerText = ctx.fileModalTitle;
+                document.getElementById('modal-download-text').innerText = ctx.modalDownload;
+                document.getElementById('modal-btn-download').onclick = () => { window.open(g.driveUrl, '_blank'); closeModal(); };
+                document.getElementById('file-modal').classList.remove('hidden');
+            } else {
+                window.open(g.url, '_blank');
+            }
+        }
+
+        function closeModal() { document.getElementById('file-modal').classList.add('hidden'); }
+
+        // --- TTS Engine (修復無聲與跨裝置一致) ---
+        function loadVoices() {
+            if (!synth) return;
+            voices = synth.getVoices();
+            const voiceSelect = document.getElementById('voice-select');
+            if (!voiceSelect) return;
+            voiceSelect.innerHTML = '';
+            
+            const filtered = voices.filter(v => currentLang === 'zh' ? 
+                ((v.lang.includes('zh') || v.lang.includes('TW')) && !['Hanhan', 'China', 'CN', 'Hong Kong', 'HK'].some(ex => v.name.includes(ex))) : 
+                v.lang.includes('en')
+            );
+            filtered.forEach(v => {
+                const opt = document.createElement('option');
+                opt.value = v.name; opt.innerText = v.name;
+                voiceSelect.appendChild(opt);
+            });
+            if (currentLang === 'zh') {
+                selectedVoice = filtered.find(v => v.name.includes('Yating')) || filtered.find(v => v.lang === 'zh-TW') || filtered[0];
+            } else {
+                selectedVoice = filtered.find(v => (v.name.includes('UK') || v.name.includes('GB')) && v.name.toLowerCase().includes('male')) || filtered[0];
+            }
+            if (selectedVoice) voiceSelect.value = selectedVoice.name;
+        }
+
+        if (synth && synth.onvoiceschanged !== undefined) synth.onvoiceschanged = loadVoices;
+
+        function handleSpeak() {
+            if (!synth) return;
+            if (synth.paused) synth.resume();
+            if (isSpeaking) { synth.cancel(); isSpeaking = false; updateTtsButton(); return; }
+            if (!selectedVoice) loadVoices();
+            const utter = new SpeechSynthesisUtterance(translations[currentLang].ttsIntro);
+            utter.voice = selectedVoice; utter.volume = volume; utter.rate = 1.0;
+            utter.onend = () => { isSpeaking = false; updateTtsButton(); };
+            utter.onerror = () => { isSpeaking = false; updateTtsButton(); };
+            isSpeaking = true; updateTtsButton(); synth.speak(utter);
+        }
+
+        function updateTtsButton() {
+            const btn = document.getElementById('tts-play-btn');
+            if (!btn) return;
+            btn.innerHTML = isSpeaking ? '<i data-lucide="square" fill="currentColor" size="14"></i>' : '<i data-lucide="mic" size="14"></i>';
+            lucide.createIcons();
+        }
+
+        function renderAll() {
+            const ctx = translations[currentLang];
+            safeSetText('nav-title', ctx.navTitle);
+            safeSetText('lang-btn', ctx.langBtn);
+            safeSetText('label-ui-settings', ctx.uiSettings);
+            safeSetText('label-zoom-scale', ctx.zoomScaleLabel);
+            safeSetText('label-volume', ctx.volumeLabel);
+            safeSetText('label-voice-selection', ctx.voiceSelection);
+            safeSetText('label-mobile-tag', ctx.navTitle);
+            safeSetHTML('hero-tag', `<span class="w-1.5 h-1.5 bg-emerald-700 animate-pulse"></span> ${ctx.heroTag}`);
+            const titleEl = document.getElementById('hero-title');
+            if (titleEl) {
+                titleEl.innerHTML = ctx.heroTitle;
+                titleEl.className = `font-serif font-black uppercase opacity-95 break-words text-left ${currentLang === 'zh' ? 'fluid-title-zh' : 'fluid-title-en'}`;
+            }
+            safeSetHTML('hero-sub', `<p>${ctx.heroSub[0]}</p><p>${ctx.heroSub[1]}</p>`);
+            safeSetHTML('cta-grading', `${ctx.ctaGrading} <i data-lucide="chevron-right" size="18"></i>`);
+            safeSetText('cta-team', ctx.ctaTeam);
+            safeSetText('core-values-label', ctx.coreValuesLabel);
+            safeSetText('project-list-title', ctx.projectListTitle);
+            safeSetText('th-group', ctx.thGroup);
+            safeSetText('th-topic', ctx.thTopic);
+            safeSetText('th-access', ctx.thAccess);
+            safeSetText('grading-note', ctx.gradingNote);
+            safeSetText('time-window-val', ctx.timeWindow);
+            safeSetText('btn-enter-grading', ctx.btnEnterGrading);
+            safeSetText('team-title', ctx.teamTitle);
+            safeSetText('team-slogan', ctx.teamSlogan);
+            renderCards(); renderProjectTable(); renderTeam(); lucide.createIcons();
+        }
+
+        function renderCards() {
+            const ctx = translations[currentLang];
+            const container = document.getElementById('flip-cards-container');
+            if (!container) return;
+            const cardData = [{ title: ctx.cardAnalysis, desc: ctx.cardAnalysisDesc, icon: 'search' }, { title: ctx.cardInteraction, desc: ctx.cardInteractionDesc, icon: 'zap' }, { title: ctx.cardStrategy, desc: ctx.cardStrategyDesc, icon: 'compass' }];
+            container.innerHTML = cardData.map(c => `
+                <div class="group perspective w-full h-[260px] sm:h-[280px] cursor-pointer" onclick="this.querySelector('.preserve-3d').classList.toggle('rotate-y-180')">
+                    <div class="relative w-full h-full transition-transform duration-700 preserve-3d">
+                        <div class="absolute inset-0 backface-hidden border-2 flex flex-col items-center justify-center space-y-4 md:space-y-6 transition-all duration-500 ${isDarkMode ? 'bg-[#1a1a1a] border-white/10 text-white' : 'bg-white border-black/10 text-slate-900'}">
+                            <div class="p-3 md:p-4 border border-emerald-700/30 group-hover:bg-emerald-700 group-hover:text-white transition-all duration-500">
+                                <i data-lucide="${c.icon}" size="28" class="text-emerald-500 group-hover:text-white"></i>
+                            </div>
+                            <h3 class="font-serif text-lg md:text-2xl font-black tracking-[0.1em] md:tracking-[0.2em] uppercase text-center px-4 break-words">${c.title}</h3>
+                            <div class="flex items-center gap-2 text-[8px] md:text-[9px] font-black tracking-widest opacity-40 uppercase text-center"><span>${ctx.flipAction}</span><i data-lucide="chevron-right" size="10"></i></div>
+                        </div>
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 border-2 border-emerald-700 flex flex-col items-center justify-center p-6 md:p-8 text-center transition-colors ${isDarkMode ? 'bg-emerald-950/20 text-slate-200' : 'bg-emerald-50 text-emerald-900'}">
+                            <div class="mb-4 opacity-20 text-center"><i data-lucide="${c.icon}" size="40"></i></div>
+                            <p class="font-sans text-xs sm:text-sm lg:text-base leading-relaxed tracking-wide ${currentLang === 'zh' ? 'font-medium' : 'font-light italic'} break-words text-center text-center text-center">${c.desc}</p>
+                        </div>
+                    </div>
+                </div>`).join('');
+            lucide.createIcons();
+        }
+
+        function renderProjectTable() {
+            const data = currentProjectCat === 'cdps' ? cdpsGroups : bnaGroups;
+            const body = document.getElementById('project-table-body');
+            if (!body) return;
+            body.innerHTML = data.map(g => `
+                <tr class="hover:bg-emerald-600/5 transition-all duration-300 group text-slate-900 dark:text-white">
+                    <td class="px-2 md:px-8 py-5">
+                        <div class="flex items-center gap-1.5 md:gap-4 transition-transform group-hover:translate-x-1 text-left text-left text-left text-left text-left text-left">
+                            <i data-lucide="layers" size="14" class="text-emerald-500 opacity-60 shrink-0 text-left text-left text-left text-left"></i>
+                            <span class="font-black tracking-tight text-[10px] md:text-lg break-all text-left text-left text-left text-left text-left text-left text-left">${g.name}</span>
+                        </div>
+                    </td>
+                    <td class="px-1.5 md:px-4 py-5 font-bold opacity-80 text-[10px] md:text-base text-left text-left text-left text-left text-left text-left text-left">
+                        <span class="block wrap-anywhere line-clamp-2 md:line-clamp-none text-left text-left text-left text-left text-left text-left text-left text-left">${g.topic}</span>
+                    </td>
+                    <td class="px-2 md:px-8 py-5 text-right text-right text-right text-right text-right text-right text-right text-right text-right">
+                        <button onclick="handleAccess('${encodeURIComponent(JSON.stringify(g))}')" class="inline-block px-2 md:px-8 py-2 md:py-4 text-[8px] md:text-[10px] font-black uppercase tracking-[0.05em] border-2 transition-all active:scale-95 whitespace-nowrap ${isDarkMode ? 'border-white/10 hover:border-emerald-500 text-white' : 'border-black/10 hover:border-emerald-700 text-slate-900'}">
+                            ${translations[currentLang].viewTopicBtn}
+                        </button>
+                    </td>
+                </tr>`).join('');
+            lucide.createIcons();
+        }
+
+        function renderTeam() {
+            const ctx = translations[currentLang];
+            const p = teamData.professor;
+            const container = document.getElementById('professor-container');
+            if (container) {
+                container.innerHTML = `
+                    <div class="group flex flex-col md:flex-row items-center gap-10 md:gap-16 p-8 md:p-20 border max-w-5xl w-full transition-all duration-500 ${isDarkMode ? 'border-white/20 bg-[#1a1a1a] hover:border-emerald-700/50 shadow-2xl' : 'border-black/10 bg-slate-50 hover:border-emerald-700/30'} text-left text-left text-left text-left">
+                        <div class="relative w-[180px] h-[180px] md:w-[280px] md:h-[280px] shrink-0 border shadow-2xl overflow-hidden transition-all duration-500 ${isDarkMode ? 'bg-slate-900 border-white/10' : 'bg-white border-black/10 text-left text-left text-left'}">
+                            <img src="https://lh3.googleusercontent.com/u/0/d/${p.img}=w1000?authuser=0" class="w-full h-full object-contain grayscale-img" />
+                        </div>
+                        <div class="flex-1 space-y-6 md:space-y-10 text-left text-left text-left text-left text-left text-left text-left text-left">
+                            <div>
+                                <h3 class="font-serif text-3xl md:text-5xl font-black tracking-tight text-slate-900 dark:text-white break-words text-left text-left text-left text-left text-left">${currentLang === 'en' ? p.nameEn : p.nameZh}</h3>
+                                <div class="mt-4 text-emerald-500 font-black text-[10px] md:text-[14px] uppercase tracking-[0.35em] text-left text-left text-left text-left text-left text-left text-left">${currentLang === 'en' ? p.roleEn : p.roleZh}</div>
+                            </div>
+                            <div class="space-y-2 border-t pt-8 border-emerald-700/20 transition-colors group-hover:border-emerald-700/50 text-left text-left text-left text-left text-left">
+                                <h4 class="text-[9px] font-black uppercase tracking-widest opacity-40 italic text-left text-left text-left text-left text-left text-left">${ctx.expertiseLabel}</h4>
+                                <p class="text-xs md:text-lg leading-[1.8] font-medium tracking-wide text-slate-700 dark:text-slate-300 break-words text-left text-left text-left text-left text-left text-left">${currentLang === 'en' ? p.bioEn : p.bioZh}</p>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+            const assistGrid = document.getElementById('assistants-grid');
+            if (assistGrid) {
+                assistGrid.innerHTML = teamData.assistants.map(a => `
+                    <div class="group flex flex-col items-center text-center gap-6 md:gap-8 p-8 md:p-12 border transition-all duration-500 ${isDarkMode ? 'border-white/10 bg-[#151515] hover:border-emerald-700/50 shadow-lg' : 'border-black/5 bg-slate-50/50 hover:border-emerald-700/30'} text-center text-center text-center text-center">
+                        <div class="relative w-[120px] h-[120px] md:w-[140px] md:h-[140px] shrink-0 border shadow-xl overflow-hidden transition-all duration-500 ${isDarkMode ? 'bg-slate-900 border-white/10' : 'bg-white border-black/10 text-center text-center text-center text-center text-center'}">
+                            <img src="https://lh3.googleusercontent.com/u/0/d/${a.img}=w1000?authuser=0" class="w-full h-full object-contain grayscale-img" />
+                        </div>
+                        <div class="space-y-4 w-full text-center text-center text-center text-center text-center text-center text-center">
+                            <div>
+                                <h3 class="font-serif text-lg md:text-2xl font-black tracking-tight text-slate-900 dark:text-white break-words text-center text-center text-center text-center text-center text-center">${currentLang === 'en' ? a.nameEn : a.nameZh}</h3>
+                                <div class="mt-2 text-emerald-500 font-black text-[9px] uppercase tracking-[0.25em] text-center text-center text-center text-center text-center text-center text-center text-center text-center text-center text-center text-center text-center text-center text-center">${currentLang === 'en' ? a.roleEn : a.roleZh}</div>
+                            </div>
+                            <div class="space-y-1 border-t pt-6 border-emerald-700/10 transition-colors group-hover:border-emerald-700/30 text-left text-left text-left text-left text-left text-left text-left text-left text-left">
+                                <h4 class="text-[8px] font-black uppercase tracking-widest opacity-30 italic text-left text-left text-left text-left text-left text-left text-left text-left text-left text-left">${ctx.expertiseLabel}</h4>
+                                <p class="text-[11px] md:text-xs leading-relaxed font-medium tracking-wide text-slate-700 dark:text-slate-400 break-words text-left text-left text-left text-left text-left text-left text-left text-left text-left text-left text-left text-left text-left">${currentLang === 'en' ? a.bioEn : a.bioZh}</p>
+                            </div>
+                        </div>
+                    </div>`).join('');
+            }
+            lucide.createIcons();
+        }
+
+        window.onload = () => { 
+            renderAll(); 
+            loadVoices();
+            if (synth) synth.getVoices();
+        };
+        document.getElementById('voice-select').onchange = (e) => { selectedVoice = voices.find(v => v.name === e.target.value); };
+    </script>
+</body>
+</html>
